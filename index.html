@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARETECH STUDIO — IoT Elderly Health Monitoring Kit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 25% 12%, #0c2742 0%, #050d1b 58%, #030711 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* POPUP MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+    }
+
+    .popup-card {
+      width: 410px;
+      max-width: 92vw;
+      border-radius: 12px;
+      padding: 20px;
+      background: #08172b;
+      color: #f1f5f9;
+      border: 1.5px solid #22d3ee;
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.35);
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .popup-header h3 {
+      color: #67e8f9;
+      font-size: 1.08rem;
+    }
+
+    .close-x {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .comp-modal-body {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin: 10px 0 12px;
+    }
+
+    .comp-modal-note {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .cyan-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 7px;
+      background: #06b6d4;
+      color: #04101c;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      min-height: 60px;
+      padding: 8px 18px;
+      background: rgba(6, 16, 31, 0.96);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tech-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1.5px solid #22d3ee;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+
+    .top-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: rgba(11, 25, 44, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active,
+    .nav-tab:hover {
+      border-color: #22d3ee;
+      color: #67e8f9;
+      background: rgba(14, 116, 144, 0.28);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
+    }
+
+    .esp-pill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .green-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    /* MAIN WORKSPACE */
+    .main-workspace {
+      padding: 12px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: minmax(460px, 1.48fr) minmax(320px, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .top-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .neon-panel {
+      background: rgba(7, 18, 35, 0.92);
+      border: 1.5px solid rgba(34, 211, 238, 0.52);
+      box-shadow: inset 0 0 20px rgba(34, 211, 238, 0.08), 0 0 16px rgba(14, 165, 233, 0.16);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-top-bar {
+      padding: 8px 14px;
+      background: rgba(13, 29, 54, 0.9);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #e0f2fe;
+    }
+
+    .project-tag {
+      font-size: 0.75rem;
+      color: #67e8f9;
+      font-weight: 600;
+    }
+
+    /* BOARD & GLOWING WIRES */
+    .board-canvas-wrap {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 410px;
+    }
+
+    #kit-board {
+      width: 100%;
+      height: auto;
+      max-height: 475px;
+    }
+
+    #wires-layer path {
+      transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    #wires-layer path.wire-active {
+      stroke: #67e8f9;
+      stroke-width: 5.5;
+      opacity: 1;
+      filter: drop-shadow(0 0 8px #22d3ee) drop-shadow(0 0 15px #06b6d4);
+    }
+
+    .component {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .component:hover {
+      filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.85));
+    }
+
+    .wiring-drawer {
+      background: #061224;
+      border-top: 1px solid #22d3ee;
+      padding: 10px 14px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .wiring-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: #67e8f9;
+    }
+
+    .wiring-comp-sub {
+      color: #94a3b8;
+      font-size: 0.74rem;
+      flex: 1;
+    }
+
+    .mini-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .conn-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    .conn-table th,
+    .conn-table td {
+      border: 1px solid #1e3a5f;
+      padding: 4px 8px;
+      text-align: left;
+    }
+
+    .conn-table th {
+      background: #0f2442;
+      color: #67e8f9;
+    }
+
+    /* RIGHT COLUMN: NUMBERED CODE & SERIAL MONITOR */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code-panel {
+      flex: 1.15;
+      min-height: 245px;
+    }
+
+    .serial-panel {
+      flex: 0.85;
+      min-height: 175px;
+    }
+
+    .copy-btn {
+      background: rgba(15, 41, 74, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #0284c7;
+    }
+
+    .code-lines {
+      flex: 1;
+      background: #040c18;
+      padding: 8px 0;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.76rem;
+      line-height: 1.48;
+      overflow: auto;
+      max-height: 255px;
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      padding: 0 12px 0 6px;
+      white-space: pre;
+    }
+
+    .code-line:hover {
+      background: rgba(34, 211, 238, 0.06);
+    }
+
+    .line-num {
+      color: #64748b;
+      user-select: none;
+      text-align: right;
+      padding-right: 12px;
+    }
+
+    .line-text {
+      color: #f8fafc;
+    }
+
+    .live-badge {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .serial-box {
+      flex: 1;
+      background: #030914;
+      color: #e2e8f0;
+      padding: 10px 14px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.77rem;
+      line-height: 1.48;
+      overflow-y: auto;
+      min-height: 135px;
+      max-height: 185px;
+      white-space: pre-wrap;
+    }
+
+    /* BOTTOM PROJECT BAR */
+    .project-bar {
+      padding: 10px 16px;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .project-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .folder-icon {
+      font-size: 1.5rem;
+      color: #38bdf8;
+    }
+
+    .proj-bar-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .proj-bar-sub {
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+
+    .project-bar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .project-meta-chip {
+      background: rgba(9, 26, 48, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 5px 11px;
+      min-width: 215px;
+    }
+
+    .project-meta-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .project-meta-sub {
+      font-size: 0.69rem;
+      color: #67e8f9;
+    }
+
+    .project-dropdown {
+      background: #07192f;
+      color: #f8fafc;
+      border: 1px solid #22d3ee;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      min-width: 225px;
+      cursor: pointer;
+    }
+
+    .wiring-toggle-btn {
+      background: #0f294a;
+      color: #67e8f9;
+      border: 1px solid #22d3ee;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wiring-toggle-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .cable-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-play-cyan {
+      background: linear-gradient(90deg, #06b6d4, #22d3ee);
+      color: #04101c;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
+    }
+
+    .btn-play-cyan:disabled {
+      background: #1e293b;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-reset-dark {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-reset-dark:hover {
+      border-color: #f59e0b;
+      color: #fcd34d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COMPONENT DETAIL POPUP MODAL -->
+  <div id="comp-popup-modal" class="modal-backdrop hidden">
+    <div class="popup-card">
+      <div class="popup-header">
+        <h3 id="comp-modal-title">Component Name</h3>
+        <button type="button" class="close-x" onclick="closeCompModal()">✕</button>
+      </div>
+      <p id="comp-modal-desc" class="comp-modal-body"></p>
+      <p class="comp-modal-note">Educational prototype reference (not a medical-device specification).</p>
+      <button type="button" class="cyan-btn" onclick="closeCompModal()">Got it</button>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app-container">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="tech-logo" aria-hidden="true">
+          <svg class="brand-logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="6" height="5" rx="1.2" />
+            <path d="M5 8v4a3 3 0 0 0 6 0v-2a3 3 0 0 1 6 0v3" />
+            <rect x="15" y="13" width="7" height="8" rx="1.5" />
+            <path d="M17.5 16.5h2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CARETECH STUDIO</div>
+          <div class="brand-sub">IoT Elderly Health Monitoring Kit</div>
+        </div>
+      </div>
+
+      <nav class="top-tabs">
+        <button type="button" class="nav-tab active" onclick="switchTab('board', this)">🏠 Home</button>
+        <button type="button" class="nav-tab" onclick="switchTab('about', this)">ⓘ About</button>
+      </nav>
+
+      <div class="right-status">
+        <span class="esp-pill"><span class="green-dot"></span> ESP32 READY</span>
+      </div>
+    </header>
+
+    <main class="main-workspace">
+      <div class="top-row">
+        <!-- LEFT: BOARD -->
+        <section class="neon-panel board-panel">
+          <div class="panel-top-bar">
+            <span class="panel-title">▣ BOARD</span>
+            <span id="active-project-badge" class="project-tag">No Project Selected</span>
+          </div>
+
+          <div class="board-canvas-wrap">
+            <svg id="kit-board" viewBox="0 0 880 490" xmlns="http://www.w3.org/2000/svg">
+              <!-- CONNECTION WIRES -->
+              <g id="wires-layer" stroke="#22d3ee" stroke-width="3" fill="none" opacity="0.28">
+                <path id="wire-max" d="M 248 92 L 302 92 L 302 142 L 352 142" />
+                <path id="wire-adxl" d="M 248 232 L 352 232" />
+                <path id="wire-oled" d="M 248 372 L 302 372 L 302 325 L 352 325" />
+                <path id="wire-buzzer" d="M 632 82 L 578 82 L 578 142 L 528 142" />
+                <path id="wire-piezo" d="M 632 186 L 578 186 L 578 206 L 528 206" />
+                <path id="wire-led" d="M 632 290 L 578 290 L 578 270 L 528 270" />
+                <path id="wire-button" d="M 632 394 L 578 394 L 578 332 L 528 332" />
+              </g>
+
+              <!-- CENTER: ESP-WROOM-32 BOARD -->
+              <g class="component" onclick="showComponentPopup('esp32')" transform="translate(352, 36)">
+                <rect x="0" y="0" width="176" height="418" rx="14" fill="#0d1b2e" stroke="#22d3ee" stroke-width="2.2" />
+                <g fill="#d97706" stroke="#fbbf24" stroke-width="0.6">
+                  <rect x="8" y="34" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="54" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="74" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="94" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="114" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="134" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="154" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="174" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="194" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="214" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="234" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="254" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="274" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="294" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="314" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="334" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="354" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="374" width="14" height="10" rx="1.5" />
+                  <rect x="8" y="394" width="14" height="10" rx="1.5" />
+                </g>
+                <g fill="#d97706" stroke="#fbbf24" stroke-width="0.6">
+                  <rect x="154" y="34" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="54" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="74" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="94" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="114" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="134" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="154" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="174" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="194" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="214" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="234" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="254" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="274" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="294" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="314" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="334" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="354" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="374" width="14" height="10" rx="1.5" />
+                  <rect x="154" y="394" width="14" height="10" rx="1.5" />
+                </g>
+                <path d="M 48 24 L 48 64 L 62 64 L 62 28 L 76 28 L 76 64 L 90 64 L 90 28 L 104 28 L 104 64 L 118 64 L 118 24" stroke="#cbd5e1" stroke-width="2.5" fill="none" />
+                <rect x="36" y="72" width="104" height="128" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+                <text x="88" y="138" fill="#0f172a" font-size="11.5" font-weight="800" text-anchor="middle">ESP-WROOM-32</text>
+                <rect x="40" y="218" width="24" height="18" rx="2" fill="#334155" />
+                <rect x="74" y="214" width="32" height="24" rx="2" fill="#1e293b" stroke="#64748b" />
+                <rect x="116" y="218" width="22" height="18" rx="2" fill="#334155" />
+                <rect x="44" y="254" width="34" height="26" rx="2" fill="#1e293b" stroke="#64748b" />
+                <rect x="92" y="250" width="44" height="34" rx="2" fill="#334155" />
+                <rect x="38" y="346" width="18" height="14" rx="2" fill="#94a3b8" />
+                <rect x="120" y="346" width="18" height="14" rx="2" fill="#94a3b8" />
+                <rect x="64" y="376" width="48" height="30" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="1.5" />
+              </g>
+
+              <!-- LEFT 1: MAX30105 PULSE SENSOR -->
+              <g class="component" onclick="showComponentPopup('max30105')" transform="translate(24, 42)">
+                <rect x="0" y="0" width="88" height="100" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8" />
+                <circle cx="12" cy="12" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="76" cy="12" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="12" cy="88" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="76" cy="88" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <rect x="24" y="28" width="40" height="44" rx="4" fill="#0f172a" stroke="#6ee7b7" />
+                <circle cx="44" cy="50" r="11" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5" />
+                <circle cx="44" cy="50" r="4.5" fill="#fef08a" />
+                <text x="102" y="45" fill="#f8fafc" font-size="13" font-weight="700">MAX30105</text>
+                <text x="102" y="65" fill="#cbd5e1" font-size="12.5">Pulse Sensor</text>
+              </g>
+
+              <!-- LEFT 2: ADXL345 ACCELEROMETER -->
+              <g class="component" onclick="showComponentPopup('adxl345')" transform="translate(24, 184)">
+                <rect x="0" y="0" width="88" height="96" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="1.8" />
+                <circle cx="12" cy="12" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="76" cy="12" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="12" cy="84" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="76" cy="84" r="4" fill="#0f172a" stroke="#fbbf24" />
+                <rect x="28" y="32" width="32" height="32" rx="4" fill="#0f172a" stroke="#93c5fd" />
+                <circle cx="44" cy="48" r="7" fill="#38bdf8" opacity="0.7" />
+                <text x="102" y="42" fill="#f8fafc" font-size="13" font-weight="700">ADXL345</text>
+                <text x="102" y="62" fill="#cbd5e1" font-size="12.5">Accelerometer</text>
+              </g>
+
+              <!-- LEFT 3: OLED DISPLAY -->
+              <g class="component" onclick="showComponentPopup('oled')" transform="translate(24, 326)">
+                <rect x="0" y="0" width="88" height="92" rx="8" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.8" />
+                <circle cx="10" cy="10" r="3.5" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="78" cy="10" r="3.5" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="10" cy="82" r="3.5" fill="#0f172a" stroke="#fbbf24" />
+                <circle cx="78" cy="82" r="3.5" fill="#0f172a" stroke="#fbbf24" />
+                <rect x="14" y="24" width="60" height="54" rx="3" fill="#020617" stroke="#38bdf8" stroke-width="1.2" />
+                <text id="oled-line1" x="44" y="46" fill="#38bdf8" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">OLED</text>
+                <text id="oled-line2" x="44" y="61" fill="#e2e8f0" font-size="8" font-family="monospace" text-anchor="middle">READY</text>
+                <text x="102" y="51" fill="#f8fafc" font-size="13" font-weight="700">OLED Display</text>
+              </g>
+
+              <!-- RIGHT 1: BUZZER -->
+              <g class="component" onclick="showComponentPopup('buzzer')" transform="translate(632, 42)">
+                <circle cx="38" cy="40" r="28" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+                <circle cx="38" cy="40" r="19" fill="#334155" stroke="#64748b" />
+                <circle cx="38" cy="40" r="5" fill="#090d16" />
+                <text x="82" y="45" fill="#f8fafc" font-size="13.5" font-weight="700">Buzzer</text>
+              </g>
+
+              <!-- RIGHT 2: PIEZOELECTRIC SENSOR -->
+              <g class="component" onclick="showComponentPopup('piezo')" transform="translate(632, 146)">
+                <circle cx="38" cy="40" r="29" fill="#d97706" stroke="#fde68a" stroke-width="2" />
+                <circle cx="38" cy="40" r="14" fill="#fef3c7" stroke="#f59e0b" />
+                <text x="82" y="36" fill="#f8fafc" font-size="13.5" font-weight="700">Piezoelectric</text>
+                <text x="82" y="55" fill="#f8fafc" font-size="13.5" font-weight="700">Sensor</text>
+              </g>
+
+              <!-- RIGHT 3: LED 1 -->
+              <g class="component" onclick="showComponentPopup('led1')" transform="translate(632, 250)">
+                <path d="M 28 52 L 28 66 M 48 52 L 48 66" stroke="#cbd5e1" stroke-width="2.5" />
+                <path id="led-bulb" d="M 22 48 L 22 30 A 16 16 0 0 1 54 30 L 54 48 Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.8" />
+                <rect x="19" y="46" width="38" height="6" rx="2" fill="#f87171" />
+                <text x="82" y="44" fill="#f8fafc" font-size="13.5" font-weight="700">LED 1</text>
+              </g>
+
+              <!-- RIGHT 4: PUSH BUTTON -->
+              <g class="component" onclick="showComponentPopup('button')" transform="translate(632, 354)">
+                <rect x="14" y="14" width="48" height="48" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8" />
+                <circle cx="38" cy="38" r="14" fill="#334155" stroke="#1e293b" stroke-width="1.5" />
+                <line x1="18" y1="62" x2="18" y2="70" stroke="#94a3b8" stroke-width="2.5" />
+                <line x1="58" y1="62" x2="58" y2="70" stroke="#94a3b8" stroke-width="2.5" />
+                <text x="82" y="43" fill="#f8fafc" font-size="13.5" font-weight="700">Push Button</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="wiring-drawer" class="wiring-drawer hidden">
+            <div class="wiring-drawer-head">
+              <strong id="conn-project-title">Connections</strong>
+              <span id="conn-components" class="wiring-comp-sub"></span>
+              <button type="button" class="mini-btn" onclick="setDrawerVisible(false)">Hide Wiring</button>
+            </div>
+            <table class="conn-table">
+              <thead>
+                <tr>
+                  <th>Component Pin</th>
+                  <th>ESP32 Connection</th>
+                </tr>
+              </thead>
+              <tbody id="conn-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- RIGHT: CODE & SERIAL MONITOR -->
+        <div class="right-column">
+          <section class="neon-panel code-panel">
+            <div class="panel-top-bar">
+              <span class="panel-title">&lt;/&gt; CODE</span>
+              <button type="button" id="copy-code-btn" class="copy-btn" onclick="copyCode()">❐ Copy</button>
+            </div>
+            <div id="code-display" class="code-lines"></div>
+          </section>
+
+          <section class="neon-panel serial-panel">
+            <div class="panel-top-bar">
+              <span class="panel-title">&gt;_ SERIAL MONITOR</span>
+              <span id="sim-status" class="live-badge"><span class="green-dot"></span> Live</span>
+            </div>
+            <div id="serial-output" class="serial-box">[INFO] ESP32 READY...
+[INFO] MAX30105 initialized
+[INFO] ADXL345 initialized
+Heart rate: 76 BPM
+Status: NORMAL</div>
+          </section>
+        </div>
+      </div>
+
+      <!-- BOTTOM BAR -->
+      <section class="neon-panel project-bar">
+        <div class="project-bar-left">
+          <div class="folder-icon">📁</div>
+          <div>
+            <div class="proj-bar-title">PROJECT SELECTION</div>
+            <div class="proj-bar-sub">Choose a project to explore its wiring, code and demo output</div>
+          </div>
+        </div>
+
+        <div class="project-bar-controls">
+          <div class="project-meta-chip">
+            <div id="project-chip-title" class="project-meta-name">Smart Fall Alert System</div>
+            <div id="project-chip-sub" class="project-meta-sub">Intermediate · ADXL345 · OLED · Buzzer</div>
+          </div>
+
+          <select id="project-select" class="project-dropdown" onchange="handleProjectSelect(this.value)">
+            <option value="">-- Choose a Project (01–10) --</option>
+            <optgroup label="Beginner Level">
+              <option value="01">01. HeartBeat Alert System (Beginner)</option>
+              <option value="02">02. Heart Rate Display System (Beginner)</option>
+              <option value="03">03. Motion Detection Alert System (Beginner)</option>
+              <option value="04">04. Impact &amp; Vibration Alert System (Beginner)</option>
+            </optgroup>
+            <optgroup label="Intermediate Level">
+              <option value="05">05. Digital Movement Monitoring System (Intermediate)</option>
+              <option value="06" selected>06. Smart Fall Alert System (Intermediate)</option>
+              <option value="07">07. Smart Impact Monitoring System (Intermediate)</option>
+            </optgroup>
+            <optgroup label="Advanced Level">
+              <option value="08">08. Smart Health Monitoring System (Advanced)</option>
+              <option value="09">09. Elderly Emergency Monitoring System (Advanced)</option>
+              <option value="10">10. Complete IoT Health &amp; Fall System (Advanced)</option>
+            </optgroup>
+          </select>
+
+          <button type="button" id="toggle-wiring-btn" class="wiring-toggle-btn" onclick="toggleWiringDrawer()">
+            <svg class="cable-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 5h4l2 2h3v4H8l-2 2H2V5z" />
+              <path d="M11 7h7a4 4 0 0 1 0 8h-3" />
+              <circle cx="12.5" cy="15" r="1" fill="currentColor" stroke="none" />
+              <path d="M15 15h-2a3 3 0 0 0 0 6h2" />
+              <path d="M15 19h3l2-2h2v4h-2l-2 2h-3v-4z" />
+            </svg>
+            Wiring
+          </button>
+          <button type="button" id="play-btn" class="btn-play-cyan" onclick="startSimulation()">▶ PLAY</button>
+          <button type="button" id="reset-btn" class="btn-reset-dark" onclick="resetWorkspace()">↻ RESET</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const COMPONENTS = {
+      max30105: {
+        name: "MAX30105 Pulse Sensor",
+        desc: "An optical pulse/oximetry sensor module that measures blood volume changes for heart-rate monitoring experiments."
+      },
+      adxl345: {
+        name: "ADXL345 Accelerometer",
+        desc: "A 3-axis accelerometer measuring X, Y, and Z acceleration to track movement, posture shifts, and sudden fall/impact events."
+      },
+      oled: {
+        name: "OLED Display",
+        desc: "A compact display module used to show real-time sensor readings, heart rate, and alert status."
+      },
+      buzzer: {
+        name: "Buzzer",
+        desc: "An audible alert transducer driven by the ESP32 to sound warnings during threshold or fall/impact events."
+      },
+      piezo: {
+        name: "Piezoelectric Sensor",
+        desc: "A vibration and shock sensing disc that generates an analog signal when tapped, bent, or struck."
+      },
+      led1: {
+        name: "LED 1",
+        desc: "A visual indicator LED used to signal system status or highlight active alerts."
+      },
+      button: {
+        name: "Push Button",
+        desc: "A tactile input button used to acknowledge or reset alerts during simulation."
+      },
+      esp32: {
+        name: "ESP-WROOM-32 Board",
+        desc: "The main microcontroller board handling I2C sensors, analog/digital inputs, alert outputs, and serial telemetry at 115200 baud."
+      }
+    };
+
+    const PROJECTS = {
+      "01": {
+        title: "HeartBeat Alert System",
+        badge: "01. HeartBeat Alert System",
+        sub: "Beginner · MAX30105 · Buzzer",
+        components: "MAX30105 Pulse Sensor, Buzzer, ESP-WROOM-32",
+        wires: ["wire-max", "wire-buzzer"],
+        connections: [["MAX30105 SDA / SCL", "GPIO 21 / GPIO 22"], ["Buzzer + / -", "GPIO 25 / GND"]],
+        oled: ["HR ALERT", "76 BPM"],
+        logs: ["[INFO] ESP32 READY...", "[INFO] MAX30105 initialized", "Heart rate: 76 BPM", "Status: NORMAL", "Heart rate: 129 BPM", "ALERT: Pulse threshold exceeded"],
+        code: `#include <Wire.h>\n#include "MAX30105.h"\n\n#define BUZZER_PIN 25\n\nMAX30105 particleSensor;\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pinMode(BUZZER_PIN, OUTPUT);\n  Serial.println("[INFO] MAX30105 initialized");\n}\n\nvoid loop() {\n  Serial.println("Heart rate: 76 BPM");\n  Serial.println("Status: NORMAL");\n  delay(750);\n}`
+      },
+      "02": {
+        title: "Heart Rate Display System",
+        badge: "02. Heart Rate Display System",
+        sub: "Beginner · MAX30105 · OLED",
+        components: "MAX30105 Pulse Sensor, OLED Display, ESP-WROOM-32",
+        wires: ["wire-max", "wire-oled"],
+        connections: [["MAX30105 SDA / SCL", "GPIO 21 / GPIO 22"], ["OLED SDA / SCL", "GPIO 21 / GPIO 22"]],
+        oled: ["74 BPM", "PULSE OK"],
+        logs: ["[INFO] ESP32 READY...", "[INFO] MAX30105 initialized", "Heart rate: 74 BPM", "Status: NORMAL"],
+        code: `#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  Serial.println("[INFO] OLED & MAX30105 ready");\n}\n\nvoid loop() {\n  Serial.println("Heart rate: 74 BPM");\n  delay(750);\n}`
+      },
+      "03": {
+        title: "Motion Detection Alert System",
+        badge: "03. Motion Detection Alert System",
+        sub: "Beginner · ADXL345 · LED 1 · Buzzer",
+        components: "ADXL345 Accelerometer, LED 1, Buzzer, ESP-WROOM-32",
+        wires: ["wire-adxl", "wire-led", "wire-buzzer"],
+        connections: [["ADXL345 SDA / SCL", "GPIO 21 / GPIO 22"], ["LED 1 / Buzzer", "GPIO 4 / GPIO 25"]],
+        oled: ["MOTION", "1.02 g"],
+        logs: ["[INFO] ESP32 READY...", "[INFO] ADXL345 initialized", "Accel g: 1.02 | Status: NORMAL", "Accel g: 1.44 | ALERT: Motion detected"],
+        code: `#include <Wire.h>\n#include <Adafruit_ADXL345_U.h>\n\n#define LED_PIN 4\n#define BUZZER_PIN 25\n\nAdafruit_ADXL345_Unified accel(12345);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n  accel.begin();\n}\n\nvoid loop() {\n  Serial.println("Accel g: 1.02 | Status: NORMAL");\n  delay(750);\n}`
+      },
+      "04": {
+        title: "Impact & Vibration Alert System",
+        badge: "04. Impact & Vibration Alert System",
+        sub: "Beginner · Piezo · LED 1 · Buzzer",
+        components: "Piezoelectric Sensor, LED 1, Buzzer, ESP-WROOM-32",
+        wires: ["wire-piezo", "wire-led", "wire-buzzer"],
+        connections: [["Piezo AO", "GPIO 34"], ["LED 1 / Buzzer", "GPIO 4 / GPIO 25"]],
+        oled: ["PIEZO", "MONITOR"],
+        logs: ["[INFO] ESP32 READY...", "Piezo AO: 135 | Status: NORMAL", "Piezo AO: 2290 | ALERT: Impact detected"],
+        code: `#define PIEZO_PIN 34\n#define LED_PIN 4\n#define BUZZER_PIN 25\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIEZO_PIN, INPUT);\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n}\n\nvoid loop() {\n  Serial.println("Piezo AO: 135 | Status: NORMAL");\n  delay(750);\n}`
+      },
+      "05": {
+        title: "Digital Movement Monitoring System",
+        badge: "05. Digital Movement Monitoring System",
+        sub: "Intermediate · ADXL345 · OLED",
+        components: "ADXL345 Accelerometer, OLED Display, ESP-WROOM-32",
+        wires: ["wire-adxl", "wire-oled"],
+        connections: [["ADXL345 & OLED", "3.3V / GND / GPIO 21 / GPIO 22"]],
+        oled: ["1.00 g", "STABLE"],
+        logs: ["[INFO] ESP32 READY...", "[INFO] ADXL345 initialized", "Magnitude: 1.00 g | Status: STABLE", "Magnitude: 1.26 g | Status: MOVING"],
+        code: `#include <Wire.h>\n#include <Adafruit_ADXL345_U.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_ADXL345_Unified accel(12345);\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  accel.begin();\n}\n\nvoid loop() {\n  Serial.println("Magnitude: 1.00 g | Status: STABLE");\n  delay(750);\n}`
+      },
+      "06": {
+        title: "Smart Fall Alert System",
+        badge: "06. Smart Fall Alert System",
+        sub: "Intermediate · ADXL345 · OLED · Buzzer",
+        components: "ADXL345 Accelerometer, OLED Display, Buzzer, LED 1, Push Button",
+        wires: ["wire-adxl", "wire-oled", "wire-buzzer", "wire-led", "wire-button"],
+        connections: [["ADXL345 & OLED", "GPIO 21 / GPIO 22"], ["LED / Buzzer / Button", "GPIO 4 / GPIO 25 / GPIO 27"]],
+        oled: ["FALL CHK", "76 BPM"],
+        logs: ["[INFO] ESP32 READY...", "[INFO] MAX30105 initialized", "[INFO] ADXL345 initialized", "Heart rate: 76 BPM", "Status: NORMAL", "Magnitude: 2.86 g | ALERT: Possible fall"],
+        code: `#include <Wire.h>\n#include <Adafruit_Sensor.h>\n#include <Adafruit_ADXL345_U.h>\n#include <Adafruit_SSD1306.h>\n\n#define LED_PIN 4\n#define BUZZER_PIN 25\n#define BUTTON_PIN 27\n\nAdafruit_ADXL345_Unified accel(12345);\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  accel.begin();\n  Serial.println("[INFO] ADXL345 initialized");\n}\n\nvoid loop() {\n  Serial.println("Heart rate: 76 BPM");\n  Serial.println("Status: NORMAL");\n  delay(750);\n}`
+      },
+      "07": {
+        title: "Smart Impact Monitoring System",
+        badge: "07. Smart Impact Monitoring System",
+        sub: "Intermediate · ADXL345 · Piezo · OLED · Buzzer",
+        components: "ADXL345, Piezoelectric Sensor, OLED, LED 1, Buzzer",
+        wires: ["wire-adxl", "wire-piezo", "wire-oled", "wire-led", "wire-buzzer"],
+        connections: [["Piezo AO", "GPIO 34"], ["ADXL345 & OLED", "GPIO 21 / GPIO 22"]],
+        oled: ["IMPACT", "1.01 g"],
+        logs: ["[INFO] ESP32 READY...", "Accel: 1.01 g | Piezo: 115 | NORMAL", "Accel: 2.48 g | Piezo: 2180 | ALERT: Impact"],
+        code: `#include <Wire.h>\n#define PIEZO_PIN 34\n#define BUZZER_PIN 25\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pinMode(PIEZO_PIN, INPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n}\n\nvoid loop() {\n  Serial.println("Accel: 1.01 g | Piezo: 115 | NORMAL");\n  delay(750);\n}`
+      },
+      "08": {
+        title: "Smart Health Monitoring System",
+        badge: "08. Smart Health Monitoring System",
+        sub: "Advanced · MAX30105 · ADXL345 · OLED",
+        components: "MAX30105 Pulse Sensor, ADXL345 Accelerometer, OLED Display",
+        wires: ["wire-max", "wire-adxl", "wire-oled"],
+        connections: [["MAX30105 / ADXL345 / OLED", "3.3V / GND / GPIO 21 / GPIO 22"]],
+        oled: ["76 BPM", "1.02 g"],
+        logs: ["[INFO] ESP32 READY...", "[INFO] MAX30105 initialized", "[INFO] ADXL345 initialized", "Heart rate: 76 BPM | Accel: 1.02 g", "Status: NORMAL"],
+        code: `#include <Wire.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  Serial.println("[INFO] MAX30105 initialized");\n  Serial.println("[INFO] ADXL345 initialized");\n}\n\nvoid loop() {\n  Serial.println("Heart rate: 76 BPM | Accel: 1.02 g");\n  delay(750);\n}`
+      },
+      "09": {
+        title: "Elderly Emergency Monitoring System",
+        badge: "09. Elderly Emergency Monitoring System",
+        sub: "Advanced · MAX30105 · ADXL345 · OLED · Buzzer · Button",
+        components: "MAX30105, ADXL345, OLED, LED 1, Buzzer, Push Button",
+        wires: ["wire-max", "wire-adxl", "wire-oled", "wire-led", "wire-buzzer", "wire-button"],
+        connections: [["I2C Bus", "GPIO 21 / GPIO 22"], ["LED / Buzzer / Button", "GPIO 4 / GPIO 25 / GPIO 27"]],
+        oled: ["SOS CARE", "75 BPM"],
+        logs: ["[INFO] ESP32 READY...", "Heart rate: 75 BPM | Status: NORMAL", "Heart rate: 127 BPM | ALERT: Emergency call"],
+        code: `#include <Wire.h>\n#define BUZZER_PIN 25\n#define BUTTON_PIN 27\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pinMode(BUZZER_PIN, OUTPUT);\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  Serial.println("Heart rate: 75 BPM | Status: NORMAL");\n  delay(750);\n}`
+      },
+      "10": {
+        title: "Complete IoT Health & Fall System",
+        badge: "10. Complete IoT Health & Fall System",
+        sub: "Advanced · Full Kit (MAX30105 · ADXL345 · Piezo · OLED)",
+        components: "All Kit Modules (MAX30105, ADXL345, OLED, Buzzer, Piezo, LED 1, Button)",
+        wires: ["wire-max", "wire-adxl", "wire-oled", "wire-piezo", "wire-led", "wire-buzzer", "wire-button"],
+        connections: [["I2C Sensors & OLED", "GPIO 21 / GPIO 22"], ["Piezo AO", "GPIO 34"], ["LED / Buzzer / Button", "GPIO 4 / GPIO 25 / GPIO 27"]],
+        oled: ["FULL KIT", "76 BPM"],
+        logs: ["[INFO] ESP32 READY...", "[INFO] MAX30105 initialized", "[INFO] ADXL345 initialized", "Heart rate: 76 BPM | Accel: 1.01 g", "Status: NORMAL", "Piezo: 2210 | ALERT: Fall impact detected"],
+        code: `#include <Wire.h>\n#include <Adafruit_Sensor.h>\n#include <Adafruit_ADXL345_U.h>\n#include <Adafruit_SSD1306.h>\n\n#define LED_PIN 4\n#define BUZZER_PIN 25\n#define BUTTON_PIN 27\n#define PIEZO_PIN 34\n\nAdafruit_ADXL345_Unified accel(12345);\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  Serial.println("Heart rate: 76 BPM | Accel: 1.01 g");\n  delay(750);\n}`
+      }
+    };
+
+    let currentProjectId = "06";
+    let simInterval = null;
+
+    function renderNumberedCode(codeText) {
+      const container = document.getElementById("code-display");
+      const lines = codeText.split("\n");
+      container.innerHTML = lines
+        .map((line, idx) => {
+          const escaped = line
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          return `<div class="code-line"><span class="line-num">${idx + 1}</span><span class="line-text">${escaped || " "}</span></div>`;
+        })
+        .join("");
+    }
+
+    function showComponentPopup(key) {
+      const item = COMPONENTS[key];
+      if (!item) return;
+      document.getElementById("comp-modal-title").textContent = item.name;
+      document.getElementById("comp-modal-desc").textContent = item.desc;
+      document.getElementById("comp-popup-modal").classList.remove("hidden");
+    }
+
+    function closeCompModal() {
+      document.getElementById("comp-popup-modal").classList.add("hidden");
+    }
+
+    function setDrawerVisible(visible) {
+      const drawer = document.getElementById("wiring-drawer");
+      if (drawer) drawer.classList.toggle("hidden", !visible);
+    }
+
+    function toggleWiringDrawer() {
+      const drawer = document.getElementById("wiring-drawer");
+      if (drawer) drawer.classList.toggle("hidden");
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
+      if (el) el.classList.add("active");
+      if (tabName === "about") {
+        document.getElementById("comp-modal-title").textContent = "CARETECH STUDIO";
+        document.getElementById("comp-modal-desc").textContent =
+          "Interactive learning simulator for the IoT Elderly Health Monitoring and Fall Detection Kit featuring ESP-WROOM-32, MAX30105, ADXL345, OLED Display, Buzzer, Piezoelectric Sensor, LED 1, and Push Button.";
+        document.getElementById("comp-popup-modal").classList.remove("hidden");
+      }
+    }
+
+    function stopSimulation() {
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+      }
+      document.getElementById("sim-status").innerHTML = `<span class="green-dot"></span> Live`;
+      document.getElementById("led-bulb").setAttribute("fill", "#ef4444");
+    }
+
+    function handleProjectSelect(id, autoStart = false) {
+      stopSimulation();
+      const proj = PROJECTS[id];
+      if (!proj) return;
+      currentProjectId = id;
+
+      document.getElementById("active-project-badge").textContent = proj.badge;
+      document.getElementById("project-chip-title").textContent = proj.title;
+      document.getElementById("project-chip-sub").textContent = proj.sub;
+      document.getElementById("conn-project-title").textContent = proj.badge;
+      document.getElementById("conn-components").textContent = `Components: ${proj.components}`;
+      document.getElementById("conn-table-body").innerHTML = proj.connections
+        .map((r) => `<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td></tr>`)
+        .join("");
+
+      document.querySelectorAll("#wires-layer path").forEach((w) => {
+        w.classList.remove("wire-active");
+        w.setAttribute("opacity", "0.2");
+        w.setAttribute("stroke-width", "2.5");
+      });
+      proj.wires.forEach((wid) => {
+        const wire = document.getElementById(wid);
+        if (wire) {
+          wire.classList.add("wire-active");
+          wire.setAttribute("opacity", "1");
+          wire.setAttribute("stroke-width", "5.5");
+        }
+      });
+
+      document.getElementById("oled-line1").textContent = proj.oled[0];
+      document.getElementById("oled-line2").textContent = proj.oled[1];
+      renderNumberedCode(proj.code);
+      document.getElementById("toggle-wiring-btn").disabled = false;
+      document.getElementById("play-btn").disabled = false;
+
+      if (autoStart) {
+        startSimulation();
+      } else {
+        document.getElementById("serial-output").textContent = proj.logs.slice(0, 5).join("\n");
+      }
+    }
+
+    function startSimulation() {
+      if (!currentProjectId) return;
+      stopSimulation();
+      const proj = PROJECTS[currentProjectId];
+      let step = 0;
+      document.getElementById("sim-status").innerHTML = `<span class="green-dot"></span> Running 115200`;
+      document.getElementById("serial-output").textContent = "";
+      document.getElementById("oled-line1").textContent = proj.oled[0];
+      document.getElementById("oled-line2").textContent = proj.oled[1];
+
+      simInterval = setInterval(() => {
+        const line = proj.logs[step % proj.logs.length];
+        const serialBox = document.getElementById("serial-output");
+        serialBox.textContent += `${line}\n`;
+        serialBox.scrollTop = serialBox.scrollHeight;
+        const alertHit = /ALERT|DETECTED|FALL|EXCEEDED/i.test(line);
+        document.getElementById("led-bulb").setAttribute("fill", alertHit ? "#fde047" : "#ef4444");
+        step++;
+      }, 750);
+    }
+
+    function copyCode() {
+      const lines = Array.from(document.querySelectorAll("#code-display .line-text"))
+        .map((el) => el.textContent)
+        .join("\n");
+      navigator.clipboard.writeText(lines);
+      const btn = document.getElementById("copy-code-btn");
+      btn.textContent = "✓ Copied";
+      setTimeout(() => (btn.textContent = "❐ Copy"), 1200);
+    }
+
+    function resetWorkspace() {
+      stopSimulation();
+      document.getElementById("project-select").value = "06";
+      setDrawerVisible(false);
+      handleProjectSelect("06", false);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      handleProjectSelect("06", false);
+    });
+  </script>
+</body>
+</html>
